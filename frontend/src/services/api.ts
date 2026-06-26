@@ -69,11 +69,13 @@ export async function createExpense(data: ExpenseFormData): Promise<Expense> {
     body: JSON.stringify({ expense: expenseData }),
   });
 
+  const json = await response.json();
+
   if (!response.ok) {
-    throw new Error("Failed to create expense");
+    throw json;
   }
 
-  return response.json();
+  return json;
 }
 
 /**
@@ -91,11 +93,13 @@ export async function updateExpense(
     body: JSON.stringify({ expense: data }),
   });
 
+  const json = await response.json();
+
   if (!response.ok) {
-    throw new Error("Failed to update expense");
+    throw json;
   }
 
-  return response.json();
+  return json;
 }
 
 /**

@@ -3,11 +3,10 @@ require 'rails_helper'
 RSpec.describe "Api::Expenses", type: :request do
   let!(:food_category) { Category.create!(name: "Food") }
   let!(:transport_category) { Category.create!(name: "Transport") }
+  let!(:expense1) { Expense.create!(id: 1, description: "Lunch", amount: 100.00, category: food_category, date: Date.today) }
+  let!(:expense2) { Expense.create!(id: 2, description: "Taxi", amount: 50.00, category: transport_category, date: Date.today) }
 
   describe "GET /api/expenses" do
-  let!(:expense1) { Expense.create!(description: "Lunch", amount: 100.00, category: food_category, date: Date.today) }
-  let!(:expense2) { Expense.create!(description: "Taxi", amount: 50.00, category: transport_category, date: Date.today) }
-
     it "returns all expenses with category information" do
       get "/api/expenses"
 
@@ -83,6 +82,48 @@ RSpec.describe "Api::Expenses", type: :request do
         }.to change(Expense, :count).by(1)
 
         expect(response).to have_http_status(:created)
+      end
+
+      it "with future dates" do
+        invalid_params = {
+          expense: {
+            description: "Invalid expense",
+            amount: 100.00,
+            category_id: food_category.id,
+            date: Date.today + 1.day
+          }
+        }
+
+        expect {
+          post "/api/expenses", params: invalid_params, as: :json
+        }.not_to change(Expense, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        json = JSON.parse(response.body)
+        expect(json["date"]).to eq("Date cannot be in the future. Please select a valid date.")
+      end
+    end
+  end
+
+  describe "PUT /api/expenses/:id" do
+    context "with invalid parameters" do
+      it "with future dates" do
+        invalid_params = {
+          expense: {
+            description: "Invalid expense",
+            amount: 100.00,
+            category_id: food_category.id,
+            date: Date.today + 1.day
+          }
+        }
+
+        expect {
+          put "/api/expenses/#{expense1.id}", params: invalid_params, as: :json
+        }.not_to change(Expense, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        json = JSON.parse(response.body)
+        expect(json["date"]).to eq("Date cannot be in the future. Please select a valid date.")
       end
     end
   end
