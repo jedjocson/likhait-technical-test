@@ -32,8 +32,8 @@ class Api::ExpensesController < ApplicationController
   def update
     expense = Expense.find(params[:id])
 
-    if validate_expense_date(expense.date)
-      return render json: { date: validate_expense_date(expense.date) }, status: :unprocessable_entity
+    if validate_expense_date(expense_params[:date].to_date)
+      return render json: { date: validate_expense_date(expense_params[:date].to_date) }, status: :unprocessable_entity
     end
 
     if expense.update(expense_params)
