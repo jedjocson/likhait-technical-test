@@ -49,6 +49,11 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       newErrors.date = "Date is required";
     }
 
+    if (new Date(formData.date) > new Date()) {
+      newErrors.date =
+        "Date cannot be in the future. Please select a valid date.";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -72,6 +77,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       });
       setErrors({});
     } catch (error) {
+      setErrors(error as Partial<ExpenseFormData>);
       console.error("Form submission error:", error);
     } finally {
       setIsSubmitting(false);

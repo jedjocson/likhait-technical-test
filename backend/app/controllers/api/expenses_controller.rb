@@ -18,6 +18,10 @@ class Api::ExpensesController < ApplicationController
   def create
     expense = Expense.new(expense_params)
 
+    if validate_expense_date(expense.date)
+      return render json: { date: validate_expense_date(expense.date) }, status: :unprocessable_entity
+    end
+
     if expense.save
       render json: format_expense(expense), status: :created
     else
@@ -27,6 +31,10 @@ class Api::ExpensesController < ApplicationController
 
   def update
     expense = Expense.find(params[:id])
+
+    if validate_expense_date(expense.date)
+      return render json: { date: validate_expense_date(expense.date) }, status: :unprocessable_entity
+    end
 
     if expense.update(expense_params)
       render json: format_expense(expense)
@@ -45,6 +53,13 @@ class Api::ExpensesController < ApplicationController
 
   def expense_params
     params.require(:expense).permit(:description, :amount, :category_id, :date)
+  end
+
+  def validate_expense_date(date)
+    if date > Date.today
+      return "Date cannot be in the future. Please select a valid date."
+    end
+    nil
   end
 
   def format_expense(expense)
